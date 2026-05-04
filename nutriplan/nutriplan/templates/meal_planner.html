@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Meal Planner — NutriPlan{% endblock %}
+
+{% block extra_style %}
+<style>
+  .planner-hero {
+    background: var(--green-800);
+    color: white;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .planner-hero h1 { font-family:'DM Serif Display',serif; font-size:2.2rem; margin-bottom:0.5rem; }
+  .planner-hero p { color:rgba(255,255,255,0.65); font-size:0.95rem; }
+
+  .planner-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+  .day-card {
+    background: var(--white);
+    border: 1px solid var(--sand-200);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .day-header {
+    background: var(--green-50);
+    padding: 0.8rem 1.2rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--green-800);
+    border-bottom: 1px solid var(--green-100);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .day-total { font-size: 0.78rem; color: var(--green-600); font-weight: 500; }
+  .meal-slot {
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px solid var(--sand-100);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .meal-slot:last-child { border-bottom: none; }
+  .slot-type { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-light); min-width: 60px; }
+  .slot-meal { flex: 1; }
+  .slot-name { font-size: 0.88rem; font-weight: 500; }
+  .slot-cals { font-size: 0.75rem; color: var(--text-light); margin-top: 1px; }
+  .slot-emoji { font-size: 1.2rem; }
+  .regenerate-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.8rem;
+    color: var(--green-600);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .regenerate-btn:hover { background: var(--green-50); }
+
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .summary-card {
+    background: var(--white);
+    border: 1px solid var(--sand-200);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .summary-num { font-family:'DM Serif Display',serif; font-size:1.6rem; color:var(--green-600); }
+  .summary-lbl { font-size:0.75rem; color:var(--text-light); margin-top:2px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="planner-hero">
+  <h1>📅 Weekly Meal Planner</h1>
+  <p>Auto-generated meal plans for a healthy, balanced week</p>
+</div>
+
+<div class="page-container">
+  <div class="summary-row" id="week-summary">
+    <div class="summary-card"><div class="summary-num" id="avg-cal">—</div><div class="summary-lbl">Avg Daily Calories</div></div>
+    <div class="summary-card"><div class="summary-num" id="avg-pro">—</div><div class="summary-lbl">Avg Daily Protein</div></div>
+    <div class="summary-card"><div class="summary-num">7</div><div class="summary-lbl">Days Planned</div></div>
+    <div class="summary-card"><div class="summary-num">4</div><div class="summary-lbl">Meals/Day</div></div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+    <h2 style="font-family:'DM Serif Display',serif;font-size:1.5rem;">This Week's Plan</h2>
+    <button class="btn btn-primary" onclick="generatePlan()">🔄 Regenerate All</button>
+  </div>
+  <div class="planner-grid" id="planner-grid">
+  </div>
+</div>
+
+<script>
+const mealDB = {{ meal_database | tojson }};
+const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const types = ['breakfast','lunch','dinner','snack'];
+const typeEmojis = {breakfast:'🌅',lunch:'☀️',dinner:'🌙',snack:'🍎'};
+
+function getRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function generatePlan() {
+  const grid = document.getElementById('planner-grid');
+  let totalCal = 0, totalPro = 0;
+  grid.innerHTML = days.map(day => {
+    let dayTotal = 0, dayPro = 0;
+    const slots = types.map(type => {
+      const meal = getRandom(mealDB[type]);
+      dayTotal += meal.calories;
+      dayPro += meal.protein;
+      return `<div class="meal-slot">
+        <span class="slot-emoji">${meal.emoji}</span>
+        <div class="slot-meal">
+          <div class="slot-name">${meal.name}</div>
+          <div class="slot-cals">${meal.calories} kcal · ${meal.protein}g protein</div>
+        </div>
+        <span class="slot-type">${typeEmojis[type]}</span>
+      </div>`;
+    }).join('');
+    totalCal += dayTotal;
+    totalPro += dayPro;
+    return `<div class="day-card">
+      <div class="day-header">
+        <span>${day}</span>
+        <span class="day-total">${dayTotal} kcal</span>
+      </div>
+      ${slots}
+    </div>`;
+  }).join('');
+  document.getElementById('avg-cal').textContent = Math.round(totalCal / 7);
+  document.getElementById('avg-pro').textContent = Math.round(totalPro / 7) + 'g';
+}
+
+generatePlan();
+</script>
+{% endblock %}

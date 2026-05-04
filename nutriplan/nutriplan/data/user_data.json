@@ -1,0 +1,27 @@
+{
+  "users": {
+    "4ff1c744-cda1-4613-90f6-82434960ebb9": {
+      "name": "dhruvit",
+      "calorie_goal": 2000,
+      "protein_goal": 150,
+      "weight": 70
+    }
+  },
+  "meals": {},
+  "logs": {
+    "4ff1c744-cda1-4613-90f6-82434960ebb9": {
+      "2026-05-04": [
+        {
+          "calories": 280,
+          "carbs": 35,
+          "emoji": "\ud83c\udf53",
+          "fat": 8,
+          "name": "Greek Yogurt Parfait",
+          "protein": 18,
+          "meal_type": "breakfast",
+          "logged_at": "20:48"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}NutriPlan{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-50: #f0faf4;
+      --green-100: #d3f0df;
+      --green-200: #a9e0c0;
+      --green-400: #5ab880;
+      --green-600: #2d8a52;
+      --green-800: #1a5432;
+      --green-900: #0f3320;
+      --amber-50: #fffbf0;
+      --amber-400: #f5a623;
+      --amber-600: #d4880a;
+      --sand-50: #faf9f5;
+      --sand-100: #f0ede4;
+      --sand-200: #e0dbd0;
+      --text-dark: #1a1a16;
+      --text-mid: #4a4a3e;
+      --text-light: #8a8a7a;
+      --white: #ffffff;
+      --radius: 16px;
+      --radius-sm: 8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--sand-50);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--sand-200);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--green-600);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo span { color: var(--text-dark); }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-mid);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--green-600); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.6rem 1.4rem;
+      border-radius: 50px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: var(--green-600);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--green-800); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--green-600);
+      border: 1.5px solid var(--green-400);
+    }
+    .btn-outline:hover { background: var(--green-50); }
+    .btn-sm { padding: 0.4rem 1rem; font-size: 0.82rem; }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--sand-200);
+      padding: 1.5rem;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .tag-green { background: var(--green-100); color: var(--green-800); }
+    .tag-amber { background: #fff3d0; color: #7a5500; }
+
+    .page-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--green-800);
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+  {% block extra_style %}{% endblock %}
+</head>
+<body>
+<nav>
+  <a class="logo" href="/">🌿 <span>Nutri</span>Plan</a>
+  <ul class="nav-links">
+    <li><a href="/" {% if request.path == '/' %}class="active"{% endif %}>Home</a></li>
+    <li><a href="/dashboard" {% if request.path == '/dashboard' %}class="active"{% endif %}>Dashboard</a></li>
+    <li><a href="/meal-planner" {% if request.path == '/meal-planner' %}class="active"{% endif %}>Meal Planner</a></li>
+    <li><a href="/bmi-calculator" {% if request.path == '/bmi-calculator' %}class="active"{% endif %}>BMI Calculator</a></li>
+  </ul>
+  <a class="btn btn-primary btn-sm" href="/dashboard">Start Tracking</a>
+</nav>
+
+{% block content %}{% endblock %}
+
+<div class="toast" id="toast"></div>
+<script>
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+{% block extra_script %}{% endblock %}
+</body>
+</html>

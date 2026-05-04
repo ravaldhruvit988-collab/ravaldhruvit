@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}BMI Calculator — NutriPlan{% endblock %}
+
+{% block extra_style %}
+<style>
+  .bmi-hero {
+    background: var(--green-900);
+    color: white;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .bmi-hero h1 { font-family:'DM Serif Display',serif; font-size:2.2rem; margin-bottom:0.5rem; }
+  .bmi-hero p { color:rgba(255,255,255,0.6); }
+
+  .bmi-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+  }
+
+  .bmi-input-group { margin-bottom: 1.2rem; }
+  .bmi-input-group label { display:block; font-size:0.85rem; font-weight:500; margin-bottom:6px; color:var(--text-mid); }
+  .bmi-input-group input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--sand-200);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+    background: var(--sand-50);
+  }
+  .bmi-input-group input:focus { border-color: var(--green-400); background: white; }
+
+  .bmi-result {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+  .bmi-result.show { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  .bmi-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 4rem;
+    text-align: center;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+  }
+  .bmi-underweight { background:#e6f1fb; color:#0c447c; }
+  .bmi-normal { background:var(--green-100); color:var(--green-800); }
+  .bmi-overweight { background:#fff3d0; color:#7a5500; }
+  .bmi-obese { background:#fcebeb; color:#a32d2d; }
+
+  .bmi-category { text-align:center; font-size:1rem; font-weight:600; margin-bottom:0.3rem; }
+  .bmi-advice { text-align:center; font-size:0.88rem; color:var(--text-light); line-height:1.6; margin-bottom:1.5rem; }
+
+  .bmi-scale {
+    border-radius: 10px;
+    overflow: hidden;
+    height: 12px;
+    display: flex;
+    margin-bottom: 0.5rem;
+  }
+  .scale-seg { flex: 1; }
+  .scale-under { background: #b5d4f4; }
+  .scale-normal { background: var(--green-400); }
+  .scale-over { background: var(--amber-400); }
+  .scale-obese { background: #e24b4a; }
+  .scale-labels { display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-light); margin-bottom:1.5rem; }
+
+  .tdee-box {
+    background: var(--green-50);
+    border: 1px solid var(--green-200);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tdee-icon { font-size: 1.5rem; }
+  .tdee-label { font-size: 0.8rem; color:var(--text-light); }
+  .tdee-val { font-family:'DM Serif Display',serif; font-size:1.4rem; color:var(--green-700,#1a5432); }
+
+  .bmi-chart {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+  .chart-cell {
+    border-radius: 10px;
+    padding: 0.8rem 0.6rem;
+    text-align: center;
+  }
+  .chart-cell .range { font-size:0.7rem; font-weight:600; margin-bottom:3px; }
+  .chart-cell .cat { font-size:0.75rem; }
+  .cell-under { background:#e6f1fb; color:#0c447c; }
+  .cell-normal { background:var(--green-100); color:var(--green-800); }
+  .cell-over { background:#fff3d0; color:#7a5500; }
+  .cell-obese { background:#fcebeb; color:#a32d2d; }
+
+  @media (max-width: 640px) {
+    .bmi-layout { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bmi-hero">
+  <h1>⚖️ BMI Calculator</h1>
+  <p>Find your Body Mass Index and get personalized nutrition advice</p>
+</div>
+
+<div class="bmi-layout">
+  <div class="card">
+    <div style="font-weight:600;font-size:1rem;margin-bottom:1.2rem;">📝 Enter Your Details</div>
+
+    <div class="bmi-input-group">
+      <label>Weight (kg)</label>
+      <input type="number" id="bmi-weight" placeholder="e.g. 70" value="70" min="30" max="200" />
+    </div>
+    <div class="bmi-input-group">
+      <label>Height (cm)</label>
+      <input type="number" id="bmi-height" placeholder="e.g. 170" value="170" min="100" max="250" />
+    </div>
+    <div class="bmi-input-group">
+      <label>Age</label>
+      <input type="number" id="bmi-age" placeholder="e.g. 30" value="30" min="10" max="120" />
+    </div>
+    <div class="bmi-input-group">
+      <label>Gender</label>
+      <select id="bmi-gender" style="width:100%;padding:0.75rem 1rem;border:1.5px solid var(--sand-200);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:1rem;background:var(--sand-50);outline:none;">
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:0.85rem;" onclick="calcBMI()">Calculate My BMI →</button>
+
+    <div class="bmi-chart">
+      <div class="chart-cell cell-under"><div class="range">&lt; 18.5</div><div class="cat">Underweight</div></div>
+      <div class="chart-cell cell-normal"><div class="range">18.5–24.9</div><div class="cat">Normal</div></div>
+      <div class="chart-cell cell-over"><div class="range">25–29.9</div><div class="cat">Overweight</div></div>
+      <div class="chart-cell cell-obese"><div class="range">≥ 30</div><div class="cat">Obese</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:600;font-size:1rem;margin-bottom:1.2rem;">📊 Your Results</div>
+    <div id="placeholder" style="text-align:center;padding:3rem 1rem;color:var(--text-light);">
+      <div style="font-size:3rem;margin-bottom:0.5rem;">⚖️</div>
+      <p>Enter your details and click Calculate</p>
+    </div>
+
+    <div class="bmi-result" id="bmi-result">
+      <div class="bmi-number" id="res-num"></div>
+      <div class="bmi-category" id="res-cat"></div>
+      <div class="bmi-advice" id="res-advice"></div>
+
+      <div class="bmi-scale">
+        <div class="scale-seg scale-under"></div>
+        <div class="scale-seg scale-normal"></div>
+        <div class="scale-seg scale-over"></div>
+        <div class="scale-seg scale-obese"></div>
+      </div>
+      <div class="scale-labels">
+        <span>Underweight</span><span>Normal</span><span>Overweight</span><span>Obese</span>
+      </div>
+
+      <div class="tdee-box">
+        <span class="tdee-icon">🔥</span>
+        <div>
+          <div class="tdee-label">Estimated Daily Calorie Need (TDEE)</div>
+          <div class="tdee-val" id="res-tdee"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function calcBMI() {
+  const w = parseFloat(document.getElementById('bmi-weight').value);
+  const h = parseFloat(document.getElementById('bmi-height').value);
+  const a = parseInt(document.getElementById('bmi-age').value);
+  const g = document.getElementById('bmi-gender').value;
+  if (!w || !h || !a) { showToast('Please fill all fields'); return; }
+
+  const hm = h / 100;
+  const bmi = Math.round((w / (hm * hm)) * 10) / 10;
+  let cat, advice, cls;
+  if (bmi < 18.5) { cat='Underweight'; advice='Focus on nutrient-dense foods to reach a healthy weight. Increase calorie intake with healthy fats and proteins.'; cls='bmi-underweight'; }
+  else if (bmi < 25) { cat='Normal Weight'; advice='Excellent! You have a healthy BMI. Maintain your lifestyle with balanced meals and regular activity.'; cls='bmi-normal'; }
+  else if (bmi < 30) { cat='Overweight'; advice='Consider slightly reducing calorie intake and increasing physical activity. Focus on whole foods and vegetables.'; cls='bmi-over'; }
+  else { cat='Obese'; advice='We recommend consulting a nutritionist for a personalised plan. Start with small, sustainable dietary changes.'; cls='bmi-obese'; }
+
+  let bmr;
+  if (g === 'male') bmr = 10*w + 6.25*h - 5*a + 5;
+  else bmr = 10*w + 6.25*h - 5*a - 161;
+  const tdee = Math.round(bmr * 1.55);
+
+  document.getElementById('placeholder').style.display = 'none';
+  const res = document.getElementById('bmi-result');
+  res.className = 'bmi-result show';
+  document.getElementById('res-num').textContent = bmi;
+  document.getElementById('res-num').className = 'bmi-number ' + cls;
+  document.getElementById('res-cat').textContent = cat;
+  document.getElementById('res-advice').textContent = advice;
+  document.getElementById('res-tdee').textContent = tdee + ' kcal / day';
+}
+</script>
+{% endblock %}

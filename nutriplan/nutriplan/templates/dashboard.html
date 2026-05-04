@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — NutriPlan{% endblock %}
+
+{% block extra_style %}
+<style>
+  .dash-header {
+    background: var(--green-900);
+    color: white;
+    padding: 2rem 2rem 3rem;
+  }
+  .dash-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.9rem;
+    margin-bottom: 0.3rem;
+  }
+  .dash-header p { color: rgba(255,255,255,0.6); font-size: 0.9rem; }
+
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1.5rem;
+    max-width: 1100px;
+    margin: -1.5rem auto 0;
+    padding: 0 1.5rem 3rem;
+  }
+
+  .macro-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .macro-card {
+    background: var(--white);
+    border: 1px solid var(--sand-200);
+    border-radius: 14px;
+    padding: 1.2rem;
+    text-align: center;
+  }
+  .macro-card .macro-label { font-size: 0.75rem; color: var(--text-light); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.4rem; }
+  .macro-card .macro-val { font-family: 'DM Serif Display', serif; font-size: 1.9rem; color: var(--text-dark); }
+  .macro-card .macro-unit { font-size: 0.78rem; color: var(--text-light); }
+  .macro-card.calories .macro-val { color: var(--green-600); }
+
+  .progress-ring { position: relative; width: 120px; height: 120px; margin: 0 auto 1rem; }
+  .progress-ring svg { transform: rotate(-90deg); }
+  .progress-ring .ring-text {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .ring-text .pct { font-family: 'DM Serif Display', serif; font-size: 1.4rem; color: var(--green-600); }
+  .ring-text .lbl { font-size: 0.7rem; color: var(--text-light); }
+
+  .goal-bar { margin-bottom: 1rem; }
+  .goal-bar-top { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 5px; }
+  .goal-bar-top .lbl { font-weight: 500; }
+  .goal-bar-top .vals { color: var(--text-light); }
+  .bar-track { background: var(--sand-100); border-radius: 8px; height: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 8px; transition: width 0.6s ease; }
+  .bar-green { background: var(--green-400); }
+  .bar-amber { background: var(--amber-400); }
+  .bar-blue { background: #5ab0d8; }
+  .bar-over { background: #e24b4a; }
+
+  .meal-section-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-light);
+    margin: 1.5rem 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .meal-section-title::after { content: ''; flex: 1; height: 1px; background: var(--sand-200); }
+
+  .meal-log-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0.8rem;
+    border-radius: 12px;
+    border: 1px solid var(--sand-200);
+    margin-bottom: 0.6rem;
+    background: var(--white);
+    transition: box-shadow 0.2s;
+  }
+  .meal-log-item:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .meal-emoji { font-size: 1.6rem; width: 40px; text-align: center; }
+  .meal-info { flex: 1; }
+  .meal-name { font-weight: 500; font-size: 0.9rem; }
+  .meal-time { font-size: 0.78rem; color: var(--text-light); }
+  .meal-cals { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--green-600); }
+  .meal-del { background: none; border: none; cursor: pointer; color: var(--text-light); font-size: 1rem; padding: 4px 8px; border-radius: 6px; transition: all 0.15s; }
+  .meal-del:hover { background: #fff0f0; color: #e24b4a; }
+
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-light); }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 0.5rem; }
+
+  .side-panel { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .add-meal-box { }
+  .meal-type-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 1rem;
+    background: var(--sand-100);
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .meal-tab {
+    flex: 1;
+    padding: 0.4rem;
+    border: none;
+    background: none;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-mid);
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .meal-tab.active { background: var(--white); color: var(--green-700, #1a5432); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+  .meal-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--sand-200);
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--white);
+  }
+  .meal-option:hover { border-color: var(--green-400); background: var(--green-50); }
+  .meal-option .mo-emoji { font-size: 1.3rem; }
+  .meal-option .mo-info { flex: 1; }
+  .meal-option .mo-name { font-size: 0.85rem; font-weight: 500; }
+  .meal-option .mo-cals { font-size: 0.75rem; color: var(--text-light); }
+  .meal-option .mo-add { background: var(--green-600); color: white; border: none; border-radius: 6px; padding: 3px 10px; font-size: 0.75rem; cursor: pointer; font-family: 'DM Sans'; }
+  .meal-option .mo-add:hover { background: var(--green-800); }
+
+  .profile-form input {
+    width: 100%;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--sand-200);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    margin-bottom: 0.7rem;
+    outline: none;
+    transition: border-color 0.2s;
+    background: var(--sand-50);
+  }
+  .profile-form input:focus { border-color: var(--green-400); background: white; }
+  .profile-form label { font-size: 0.8rem; font-weight: 500; color: var(--text-mid); display: block; margin-bottom: 4px; }
+  .card-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 6px; }
+
+  @media (max-width: 768px) {
+    .dash-grid { grid-template-columns: 1fr; }
+    .macro-cards { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-header">
+  <div style="max-width:1100px;margin:0 auto;padding:0 1.5rem;">
+    <h1>Good day, {{ user_profile.name or 'Friend' }} 👋</h1>
+    <p>{{ today }} · Here's your nutrition summary</p>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="main-col">
+    <div class="macro-cards">
+      <div class="macro-card calories">
+        <div class="macro-label">Calories</div>
+        <div class="macro-val" id="disp-cal">{{ total_calories }}</div>
+        <div class="macro-unit">/ {{ user_profile.calorie_goal or 2000 }} kcal</div>
+      </div>
+      <div class="macro-card">
+        <div class="macro-label">Protein</div>
+        <div class="macro-val" id="disp-pro">{{ total_protein }}</div>
+        <div class="macro-unit">/ {{ user_profile.protein_goal or 150 }}g</div>
+      </div>
+      <div class="macro-card">
+        <div class="macro-label">Carbs</div>
+        <div class="macro-val" id="disp-carbs">{{ total_carbs }}</div>
+        <div class="macro-unit">grams</div>
+      </div>
+      <div class="macro-card">
+        <div class="macro-label">Fat</div>
+        <div class="macro-val" id="disp-fat">{{ total_fat }}</div>
+        <div class="macro-unit">grams</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div style="margin-bottom:1rem;">
+        {% set cal_pct = [((total_calories / (user_profile.calorie_goal or 2000)) * 100)|int, 100]|min %}
+        {% set pro_pct = [((total_protein / (user_profile.protein_goal or 150)) * 100)|int, 100]|min %}
+        <div class="goal-bar">
+          <div class="goal-bar-top"><span class="lbl">🔥 Calories</span><span class="vals" id="bar-cal-txt">{{ total_calories }} / {{ user_profile.calorie_goal or 2000 }} kcal</span></div>
+          <div class="bar-track"><div class="bar-fill {% if total_calories > (user_profile.calorie_goal or 2000) %}bar-over{% else %}bar-green{% endif %}" id="bar-cal" style="width:{{ cal_pct }}%"></div></div>
+        </div>
+        <div class="goal-bar">
+          <div class="goal-bar-top"><span class="lbl">💪 Protein</span><span class="vals" id="bar-pro-txt">{{ total_protein }}g / {{ user_profile.protein_goal or 150 }}g</span></div>
+          <div class="bar-track"><div class="bar-fill bar-amber" id="bar-pro" style="width:{{ pro_pct }}%"></div></div>
+        </div>
+        <div class="goal-bar">
+          <div class="goal-bar-top"><span class="lbl">🍞 Carbs</span><span class="vals" id="bar-carb-txt">{{ total_carbs }}g</span></div>
+          <div class="bar-track"><div class="bar-fill bar-blue" style="width:60%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 Today's Meals</div>
+      <div id="meal-log-container">
+        {% set categories = ['breakfast', 'lunch', 'dinner', 'snack'] %}
+        {% set cat_emojis = {'breakfast':'🌅','lunch':'☀️','dinner':'🌙','snack':'🍎'} %}
+        {% set ns = namespace(has_any=false) %}
+        {% for cat in categories %}
+          {% set cat_meals = today_logs | selectattr('meal_type', 'equalto', cat) | list %}
+          {% if cat_meals %}
+            {% set ns.has_any = true %}
+            <div class="meal-section-title">{{ cat_emojis[cat] }} {{ cat|capitalize }}</div>
+            {% for meal in cat_meals %}
+            <div class="meal-log-item" id="meal-item-{{ loop.index0 }}">
+              <div class="meal-emoji">{{ meal.emoji }}</div>
+              <div class="meal-info">
+                <div class="meal-name">{{ meal.name }}</div>
+                <div class="meal-time">Logged at {{ meal.logged_at }}</div>
+              </div>
+              <div class="meal-cals">{{ meal.calories }} kcal</div>
+              <button class="meal-del" onclick="removeMeal({{ loop.index0 }})">✕</button>
+            </div>
+            {% endfor %}
+          {% endif %}
+        {% endfor %}
+        {% if not ns.has_any %}
+        <div class="empty-state" id="empty-state">
+          <div class="icon">🍽️</div>
+          <p>No meals logged yet today.</p>
+          <p style="font-size:0.85rem;margin-top:4px;">Add your first meal using the panel →</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="side-panel">
+    <div class="card add-meal-box">
+      <div class="card-title">➕ Log a Meal</div>
+      <div class="meal-type-tabs">
+        <button class="meal-tab active" onclick="switchTab(this,'breakfast')">🌅 Breakfast</button>
+        <button class="meal-tab" onclick="switchTab(this,'lunch')">☀️ Lunch</button>
+        <button class="meal-tab" onclick="switchTab(this,'dinner')">🌙 Dinner</button>
+        <button class="meal-tab" onclick="switchTab(this,'snack')">🍎 Snack</button>
+      </div>
+      <div id="meal-options">
+        {% for meal in meal_database['breakfast'] %}
+        <div class="meal-option">
+          <span class="mo-emoji">{{ meal.emoji }}</span>
+          <div class="mo-info">
+            <div class="mo-name">{{ meal.name }}</div>
+            <div class="mo-cals">{{ meal.calories }} kcal · {{ meal.protein }}g protein</div>
+          </div>
+          <button class="mo-add" onclick='addMeal({{ meal | tojson }}, "breakfast")'>Add</button>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚙️ My Goals</div>
+      <div class="profile-form">
+        <label>Your Name</label>
+        <input type="text" id="pf-name" value="{{ user_profile.name or '' }}" placeholder="e.g. Alex" />
+        <label>Daily Calorie Goal (kcal)</label>
+        <input type="number" id="pf-cal" value="{{ user_profile.calorie_goal or 2000 }}" />
+        <label>Protein Goal (g)</label>
+        <input type="number" id="pf-pro" value="{{ user_profile.protein_goal or 150 }}" />
+        <label>Weight (kg)</label>
+        <input type="number" id="pf-weight" value="{{ user_profile.weight or 70 }}" />
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="saveProfile()">Save Goals</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const mealDB = {{ meal_database | tojson }};
+let currentTab = 'breakfast';
+let totalCal = {{ total_calories }};
+let totalPro = {{ total_protein }};
+let totalCarbs = {{ total_carbs }};
+let totalFat = {{ total_fat }};
+let calGoal = {{ user_profile.calorie_goal or 2000 }};
+let proGoal = {{ user_profile.protein_goal or 150 }};
+
+function switchTab(btn, type) {
+  document.querySelectorAll('.meal-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  currentTab = type;
+  const opts = document.getElementById('meal-options');
+  opts.innerHTML = mealDB[type].map(m => `
+    <div class="meal-option">
+      <span class="mo-emoji">${m.emoji}</span>
+      <div class="mo-info">
+        <div class="mo-name">${m.name}</div>
+        <div class="mo-cals">${m.calories} kcal · ${m.protein}g protein</div>
+      </div>
+      <button class="mo-add" onclick='addMeal(${JSON.stringify(m)}, "${type}")'>Add</button>
+    </div>
+  `).join('');
+}
+
+function addMeal(meal, type) {
+  meal.meal_type = type;
+  fetch('/api/log_meal', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(meal)
+  }).then(() => {
+    totalCal += meal.calories;
+    totalPro += meal.protein;
+    totalCarbs += meal.carbs;
+    totalFat += meal.fat;
+    updateCounters();
+    addMealToDOM(meal);
+    showToast(`${meal.emoji} ${meal.name} logged!`);
+  });
+}
+
+function updateCounters() {
+  document.getElementById('disp-cal').textContent = totalCal;
+  document.getElementById('disp-pro').textContent = totalPro;
+  document.getElementById('disp-carbs').textContent = totalCarbs;
+  document.getElementById('disp-fat').textContent = totalFat;
+  const calPct = Math.min((totalCal / calGoal) * 100, 100);
+  const proPct = Math.min((totalPro / proGoal) * 100, 100);
+  const barCal = document.getElementById('bar-cal');
+  barCal.style.width = calPct + '%';
+  barCal.className = 'bar-fill ' + (totalCal > calGoal ? 'bar-over' : 'bar-green');
+  document.getElementById('bar-pro').style.width = proPct + '%';
+  document.getElementById('bar-cal-txt').textContent = `${totalCal} / ${calGoal} kcal`;
+  document.getElementById('bar-pro-txt').textContent = `${totalPro}g / ${proGoal}g`;
+}
+
+function addMealToDOM(meal) {
+  const empty = document.getElementById('empty-state');
+  if (empty) empty.remove();
+  const now = new Date().toTimeString().slice(0,5);
+  const container = document.getElementById('meal-log-container');
+  const idx = container.querySelectorAll('.meal-log-item').length;
+  const div = document.createElement('div');
+  div.className = 'meal-log-item';
+  div.innerHTML = `
+    <div class="meal-emoji">${meal.emoji}</div>
+    <div class="meal-info">
+      <div class="meal-name">${meal.name}</div>
+      <div class="meal-time">Logged at ${now}</div>
+    </div>
+    <div class="meal-cals">${meal.calories} kcal</div>
+    <button class="meal-del" onclick="removeMeal(${idx})">✕</button>
+  `;
+  container.appendChild(div);
+}
+
+function removeMeal(idx) {
+  fetch('/api/remove_meal', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({index: idx})
+  }).then(() => { location.reload(); });
+}
+
+function saveProfile() {
+  const data = {
+    name: document.getElementById('pf-name').value,
+    calorie_goal: parseInt(document.getElementById('pf-cal').value),
+    protein_goal: parseInt(document.getElementById('pf-pro').value),
+    weight: parseFloat(document.getElementById('pf-weight').value)
+  };
+  calGoal = data.calorie_goal;
+  proGoal = data.protein_goal;
+  fetch('/api/save_profile', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(data)
+  }).then(() => {
+    showToast('✅ Goals saved!');
+    updateCounters();
+  });
+}
+</script>
+{% endblock %}

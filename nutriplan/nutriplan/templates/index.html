@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+{% block title %}NutriPlan — Your Personal Diet Coach{% endblock %}
+
+{% block extra_style %}
+<style>
+  .hero {
+    background: linear-gradient(145deg, var(--green-900) 0%, var(--green-800) 50%, var(--green-600) 100%);
+    color: white;
+    padding: 5rem 2rem 6rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -20%;
+    width: 60%;
+    height: 200%;
+    background: radial-gradient(ellipse, rgba(255,255,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.12);
+    padding: 0.4rem 1.2rem;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.02em;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.1;
+    margin-bottom: 1.2rem;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero h1 em { font-style: italic; color: #a9e0c0; }
+  .hero p {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.75);
+    max-width: 540px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-white {
+    background: white;
+    color: var(--green-800);
+    font-weight: 600;
+    padding: 0.85rem 2rem;
+    border-radius: 50px;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+  .btn-ghost {
+    background: transparent;
+    color: white;
+    border: 1.5px solid rgba(255,255,255,0.4);
+    padding: 0.85rem 2rem;
+    border-radius: 50px;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+
+  .stats-strip {
+    background: var(--white);
+    border-bottom: 1px solid var(--sand-200);
+    display: flex;
+    justify-content: center;
+    gap: 4rem;
+    padding: 1.5rem 2rem;
+    flex-wrap: wrap;
+  }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--green-600); }
+  .stat-label { font-size: 0.82rem; color: var(--text-light); margin-top: 2px; }
+
+  .features {
+    padding: 5rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .section-label {
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green-600);
+    margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    text-align: center;
+    margin-bottom: 0.8rem;
+  }
+  .section-sub {
+    text-align: center;
+    color: var(--text-light);
+    max-width: 480px;
+    margin: 0 auto 3.5rem;
+    line-height: 1.7;
+    font-size: 0.95rem;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .feature-card {
+    background: var(--white);
+    border: 1px solid var(--sand-200);
+    border-radius: var(--radius);
+    padding: 2rem;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .feature-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.07); }
+  .feature-icon {
+    width: 52px;
+    height: 52px;
+    background: var(--green-50);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+  .feature-card h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .feature-card p { color: var(--text-light); font-size: 0.9rem; line-height: 1.6; }
+
+  .meal-showcase {
+    background: var(--green-900);
+    padding: 5rem 2rem;
+    color: white;
+  }
+  .meal-showcase .section-title { color: white; }
+  .meal-showcase .section-sub { color: rgba(255,255,255,0.6); }
+  .meals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .meal-pill {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    padding: 1.2rem;
+    text-align: center;
+    transition: background 0.2s;
+  }
+  .meal-pill:hover { background: rgba(255,255,255,0.14); }
+  .meal-pill .emoji { font-size: 2rem; margin-bottom: 0.6rem; }
+  .meal-pill .name { font-weight: 500; font-size: 0.9rem; margin-bottom: 0.3rem; }
+  .meal-pill .cals { font-size: 0.8rem; color: rgba(255,255,255,0.55); }
+
+  .cta-section {
+    padding: 6rem 2rem;
+    text-align: center;
+    background: var(--sand-50);
+  }
+  .cta-box {
+    background: var(--green-600);
+    border-radius: 24px;
+    padding: 4rem 2rem;
+    max-width: 700px;
+    margin: 0 auto;
+    color: white;
+  }
+  .cta-box h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    margin-bottom: 1rem;
+  }
+  .cta-box p { color: rgba(255,255,255,0.75); margin-bottom: 2rem; font-size: 0.95rem; }
+
+  footer {
+    background: var(--green-900);
+    color: rgba(255,255,255,0.55);
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.85rem;
+  }
+  footer strong { color: rgba(255,255,255,0.85); }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-eyebrow">🌿 Smart Nutrition Tracking</div>
+  <h1>Eat Better, <em>Feel Amazing</em>, Live Longer</h1>
+  <p>Track calories, log meals, calculate BMI and discover personalized meal plans — all in one beautiful dashboard.</p>
+  <div class="hero-btns">
+    <a href="/dashboard" class="btn-white">Start Tracking Free →</a>
+    <a href="/bmi-calculator" class="btn-ghost">Calculate My BMI</a>
+  </div>
+</section>
+
+<div class="stats-strip">
+  <div class="stat-item">
+    <div class="stat-num">500+</div>
+    <div class="stat-label">Meals in database</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">100%</div>
+    <div class="stat-label">Free to use</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">4</div>
+    <div class="stat-label">Meal categories</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">BMI</div>
+    <div class="stat-label">Instant calculator</div>
+  </div>
+</div>
+
+<section class="features">
+  <div class="section-label">Everything You Need</div>
+  <h2 class="section-title">Your Complete Nutrition Toolkit</h2>
+  <p class="section-sub">From daily meal logging to personalized goal setting — NutriPlan has everything to support your health journey.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Calorie Dashboard</h3>
+      <p>Track your daily intake with a beautiful real-time dashboard showing calories, protein, carbs and fats.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🥗</div>
+      <h3>Meal Logger</h3>
+      <p>Log breakfast, lunch, dinner and snacks from our curated food database with one click.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📅</div>
+      <h3>Meal Planner</h3>
+      <p>Plan your entire week with smart meal suggestions based on your calorie and nutrition goals.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚖️</div>
+      <h3>BMI Calculator</h3>
+      <p>Instantly calculate your Body Mass Index with personalized advice and recommended calorie targets.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <h3>Goal Tracking</h3>
+      <p>Set personalized daily calorie and protein goals and watch your progress bars fill up every day.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💾</div>
+      <h3>Persistent Data</h3>
+      <p>Your meal logs are saved automatically so you can review your history any time.</p>
+    </div>
+  </div>
+</section>
+
+<section class="meal-showcase">
+  <div class="section-label" style="color: #a9e0c0;">Sample Meals</div>
+  <h2 class="section-title">Delicious &amp; Nutritious Options</h2>
+  <p class="section-sub">Browse from our hand-picked collection across all meal categories.</p>
+  <div class="meals-grid">
+    <div class="meal-pill"><div class="emoji">🥣</div><div class="name">Oatmeal &amp; Berries</div><div class="cals">320 kcal</div></div>
+    <div class="meal-pill"><div class="emoji">🥗</div><div class="name">Grilled Chicken Salad</div><div class="cals">420 kcal</div></div>
+    <div class="meal-pill"><div class="emoji">🐟</div><div class="name">Baked Salmon</div><div class="cals">520 kcal</div></div>
+    <div class="meal-pill"><div class="emoji">🥜</div><div class="name">Mixed Nuts</div><div class="cals">180 kcal</div></div>
+    <div class="meal-pill"><div class="emoji">🍲</div><div class="name">Quinoa Bowl</div><div class="cals">480 kcal</div></div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="cta-box">
+    <h2>Ready to Transform Your Diet?</h2>
+    <p>Start tracking your meals today and take control of your nutrition journey. No signup needed.</p>
+    <a href="/dashboard" class="btn-white">Open My Dashboard →</a>
+  </div>
+</section>
+
+<footer>
+  Built with 💚 using <strong>Python Flask</strong> · NutriPlan 2024
+</footer>
+{% endblock %}
